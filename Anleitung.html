@@ -1,0 +1,77 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anleitung Liga Manager Automatik</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;max-width:46rem;margin:0 auto;padding:16px 16px 48px;color:#1b2430;background:#fff}
+h1{font-size:1.6rem} h2{margin-top:2rem;font-size:1.2rem;border-bottom:2px solid #dfe6ee;padding-bottom:4px}
+pre{background:#f1f4f8;padding:12px;overflow-x:auto;font-size:.82rem;border-radius:6px} code{background:#f1f4f8;padding:1px 4px;border-radius:4px}
+.note{background:#fff6e0;border-left:4px solid #e0a200;padding:8px 12px;margin:12px 0}
+</style></head><body>
+<h1>Liga Manager: Automatik einrichten</h1>
+<p>Nach dieser Einrichtung holt sich ein kostenloser Dienst (GitHub) jeden Tag selbst die neuen Spielberichte der Liga, rechnet die Punkte aus und zeigt sie in der App. Alle spielen über denselben Link. Du brauchst einen Computer (am Handy ist das Hochladen der versteckten Ordner schwierig) und etwa 30 Minuten. Du musst nichts programmieren, nur Klicken und Einfügen.</p>
+<div class="note"><b>Ehrlich vorab:</b> Ich konnte das Programm nicht gegen die echte Handball4all-Seite testen, nur mit deinem einen PDF. Der Auswertungsteil funktioniert. Ob der automatische Abruf klappt, zeigt sich erst beim ersten Lauf (Schritt 6). Falls nicht, steht im Protokoll, woran es liegt, und es gibt einen Notweg über PDF-Dateien.</div>
+
+<h2>1. Konto anlegen</h2>
+<p>Gehe auf <b>github.com</b> und wähle <i>Sign up</i>. Name, E-Mail und Passwort eingeben, E-Mail bestätigen. Es ist kostenlos.</p>
+
+<h2>2. Projekt anlegen</h2>
+<p>Oben rechts auf <b>+</b> → <i>New repository</i>. Name: <code>liga-manager</code>. Wähle <b>Public</b>. Dann <i>Create repository</i>.</p>
+<div class="note">Public heißt: Jeder mit dem Link kann die Dateien sehen, darin stehen auch die Namen der Spieler (die stehen schon öffentlich bei Handball4all). Für die kostenlose Seite ist Public nötig.</div>
+
+<h2>3. Dateien hochladen</h2>
+<p>Entpacke die ZIP-Datei auf dem Computer. Im neuen Projekt auf <i>uploading an existing file</i> klicken (oder <i>Add file</i> → <i>Upload files</i>). Ziehe diese Dinge ins Fenster: <code>index.html</code>, <code>days.json</code>, <code>.gitignore</code>, den Ordner <code>tools</code> und den Ordner <code>berichte</code>. Unten auf <i>Commit changes</i> klicken.</p>
+
+<h2>4. Den Zeitplan anlegen</h2>
+<p>Der Ordner <code>.github</code> ist auf manchen Computern versteckt. Deshalb legst du die Datei im Browser an: <i>Add file</i> → <i>Create new file</i>. Ins Namensfeld genau diesen Text tippen: <code>.github/workflows/update.yml</code> (die Schrägstriche legen die Ordner an). Dann den folgenden Text komplett einfügen und <i>Commit changes</i> klicken.</p>
+<pre>name: Spielberichte holen
+
+on:
+  schedule:
+    - cron: &#x27;30 4 * * *&#x27;   # täglich ca. 6 Uhr deutscher Zeit
+    - cron: &#x27;30 19 * * *&#x27;  # und abends nach den Spielen
+  workflow_dispatch: {}     # Knopf &quot;Run workflow&quot; zum Testen
+  push:
+    paths:
+      - &#x27;berichte/**&#x27;       # neue PDFs von Hand hochgeladen
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PDF-Werkzeug installieren
+        run: sudo apt-get update &amp;&amp; sudo apt-get install -y poppler-utils
+      - name: Spielberichte holen und auswerten
+        run: python3 tools/update.py
+      - name: Änderungen speichern
+        run: |
+          git config user.name &quot;liga-bot&quot;
+          git config user.email &quot;liga-bot@users.noreply.github.com&quot;
+          git add -A
+          git diff --cached --quiet || git commit -m &quot;Spieltage aktualisiert&quot;
+          git push
+</pre>
+
+<h2>5. Die Seite für alle freischalten</h2>
+<p><i>Settings</i> → links <i>Pages</i> → bei <i>Branch</i> <b>main</b> und <b>/ (root)</b> wählen → <i>Save</i>. Nach ein bis zwei Minuten steht oben die Adresse, ungefähr <code>https://DEINNAME.github.io/liga-manager/</code>. Das ist der Link für alle Mitspieler.</p>
+
+<h2>6. Ersten Lauf starten</h2>
+<p>Oben auf den Reiter <b>Actions</b> → links <i>Spielberichte holen</i> → rechts <i>Run workflow</i> → grüner Knopf. Nach etwa einer Minute erscheint ein Haken oder ein rotes Kreuz. Klicke auf den Lauf und dann auf <i>update</i>, um das Protokoll zu lesen.</p>
+<ul>
+<li><b>Grüner Haken und im Protokoll "Fertig: 33 Spiele …":</b> Es klappt. Jetzt läuft es jeden Tag von selbst.</li>
+<li><b>Im Protokoll steht "robots.txt verbietet den Abruf":</b> Handball4all erlaubt automatische Abrufe nicht (oder die Regeldatei war nicht erreichbar, dann einfach noch einmal starten). Das Programm hält sich daran. Frag bei Handball4all oder beim Handball-Verband Württemberg nach einer Erlaubnis. Bis dahin: Notweg (siehe unten).</li>
+<li><b>Im Protokoll steht "Seite statt PDF" oder "kein PDF erhalten":</b> Kopiere mir das Protokoll in den Chat, dann passe ich das Programm an.</li>
+<li><b>Rotes Kreuz mit anderem Fehler:</b> Ebenfalls das Protokoll an mich schicken.</li>
+</ul>
+
+<h2>Notweg: PDFs von Hand</h2>
+<p>Im Projekt in den Ordner <code>berichte</code> gehen → <i>Add file</i> → <i>Upload files</i> → die heruntergeladenen Spielberichte hineinziehen (Dateinamen egal) → <i>Commit changes</i>. Der Zeitplan startet von selbst, und die Punkte erscheinen nach ein paar Minuten in der App.</p>
+
+<h2>Wenn Spieler "unbekannt" sind</h2>
+<p>Steht ein Spieler im Bericht anders geschrieben als in der Liste, landet er in der Datei <code>data/unmatched.json</code>. Schick mir den Inhalt, ich ergänze ihn.</p>
+
+<h2>Wie die Punkte gezählt werden</h2>
+<p>Tor +7, 7m verwandelt +8, 7m verworfen −8. Torhüter nach den Gegentoren der Mannschaft: unter 10 +60, unter 20 +40, unter 30 +20, unter 40 +10, ab 40 Gegentoren −1 je Tor ab dem 40. Fehlwürfe aus dem Spiel heraus stehen nicht im Bericht und zählen deshalb nicht. Ein Spieltag ist ein Wochenende. Bei Team Stuttgart bekommen alle Torhüter Punkte, die im Bericht stehen.</p>
+</body></html>

@@ -1,0 +1,1 @@
+Hier können Spielbericht-PDFs liegen (z.B. PresseInfoLang_214112.pdf). Sie werden bei jedem Lauf ausgewertet.

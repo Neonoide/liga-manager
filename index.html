@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="de">
+<head>
+<title>Liga Manager D-Jugend</title>
+<meta name="claude:search" content="Handball-Fantasy-Manager für eine D-Jugend-Liga, der komplett auf dem Handy läuft. Man bekommt acht Zufallsspieler und ein Budget, stellt sieben Spieler auf einem Handballfeld auf, handelt auf dem Transfermarkt und vergleicht Team-Codes mit Freunden.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+html{-webkit-text-size-adjust:100%}
+body{margin:0}
+/* Layout: schmale Handy-Spalte; Ligen-Übersicht, darin Tabs Team (Halbfeld mit 7 Positionen) / Rangliste / Markt / Spieltage. */
+:root{
+  --bg:#f2f4f8; --surface:#ffffff; --ink:#14213d; --muted:#5b6785; --line:#dde2ee;
+  --accent:#2a55e5; --accent-ink:#ffffff; --ball:#ff7a1a; --good:#17803d; --bad:#c0392b;
+  --soft:#e8edfb; --court:#d9e5fb; --court-line:#ffffff;
+  --display:'Barlow Condensed','Arial Narrow',sans-serif; --body:'Barlow',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0d1324; --surface:#161e36; --ink:#eaeefb; --muted:#9aa6c8; --line:#26304f;
+  --accent:#6f93ff; --accent-ink:#0d1324; --ball:#ff9340; --good:#4cc47a; --bad:#ff7b6b; --soft:#1d2848; --court:#1c2b56; --court-line:#7f90c4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1324; --surface:#161e36; --ink:#eaeefb; --muted:#9aa6c8; --line:#26304f;
+  --accent:#6f93ff; --accent-ink:#0d1324; --ball:#ff9340; --good:#4cc47a; --bad:#ff7b6b; --soft:#1d2848; --court:#1c2b56; --court-line:#7f90c4; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:560px;margin:0 auto}
+h1{font:700 2rem/1 var(--display);letter-spacing:.01em;margin:0;text-transform:uppercase}
+h1 span{color:var(--accent)}
+h2{font:700 1.25rem/1.1 var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0 0 10px}
+.sub{color:var(--muted);margin:4px 0 16px;font-size:.95rem}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;min-width:0;border:0;background:none;color:var(--muted);font:600 .8rem var(--body);padding:10px 1px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);color:var(--accent-ink)}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.banner{background:var(--soft);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:.92rem}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);min-width:0}
+.row:first-of-type{border-top:0}
+.grow{flex:1;min-width:0}
+.name{font-weight:600;overflow-wrap:anywhere}
+.meta{color:var(--muted);font-size:.85rem}
+.pts{font:700 1.4rem/1 var(--display);min-width:2.2em;text-align:right;font-variant-numeric:tabular-nums}
+.pos{font:700 .8rem var(--display);letter-spacing:.06em;width:2.6em;text-align:center;border-radius:6px;padding:3px 0;background:var(--soft);color:var(--accent);flex:none}
+.pos.tor{background:var(--ball);color:#fff}
+.rank{font:700 1.3rem var(--display);width:1.6em;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}
+.me{background:var(--soft);margin:0 -16px;padding-left:16px;padding-right:16px}
+button.b,select,input[type=text],textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;min-width:0;max-width:100%}
+button.b{cursor:pointer;font-weight:600}
+button.b.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.b.small{padding:6px 10px;font-size:.88rem}
+button.b.danger{color:var(--bad)}
+button.b:disabled{opacity:.45;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:.85rem;color:var(--muted);font-weight:600}
+.field input{width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}
+.stats b{font:700 1.35rem/1.1 var(--display);white-space:nowrap;color:var(--accent);font-variant-numeric:tabular-nums;display:block}
+.stats .meta{text-transform:uppercase;letter-spacing:.05em;font-size:.72rem}
+.code{font:700 2rem/1 var(--display);letter-spacing:.18em;color:var(--accent);margin:6px 0 10px;user-select:all}
+textarea{width:100%;font:13px/1.35 ui-monospace,Menlo,monospace;resize:vertical}
+.hint{color:var(--muted);font-size:.9rem;margin:0 0 10px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.back{background:none;border:0;color:var(--accent);font:600 .95rem var(--body);cursor:pointer;padding:0;margin-bottom:10px}
+details summary{cursor:pointer;font-weight:600}
+details .row{padding:6px 0}
+/* Spielfeld */
+.court{position:relative;aspect-ratio:200/210;width:100%;border-radius:12px;background:var(--court);overflow:hidden;margin-bottom:12px}
+.court svg{position:absolute;inset:0;width:100%;height:100%}
+.sl{position:absolute;transform:translate(-50%,-50%);width:70px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 3px;background:var(--surface);color:var(--ink);border:2px solid var(--accent);border-radius:12px;font:600 12px/1.15 var(--body);cursor:pointer}
+.sl.gk{border-color:var(--ball)}
+.sl.empty{background:transparent;border-style:dashed;color:var(--muted)}
+.sl.sel{outline:3px solid var(--ball);outline-offset:1px}
+.sl .t{font:700 10px/1 var(--display);letter-spacing:.08em;color:var(--muted)}
+.sl .n{max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl .p{font:700 15px/1 var(--display);color:var(--accent);font-variant-numeric:tabular-nums}
+.sl .c{position:absolute;top:-8px;right:-8px;background:var(--ball);color:#fff;border-radius:50%;width:18px;height:18px;font-size:11px;line-height:18px;text-align:center}
+@media (prefers-reduced-motion:no-preference){button{transition:background .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Liga <span>Manager</span></h1>
+  <p class="sub">Handball D-Jugend gemischt</p>
+  <div id="app"><p class="hint">Lade …</p></div>
+</div>
+<script type="application/json" id="pooldata">{"players": [{"id": "SCH01", "name": "Bruno Hampel", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 320000}, {"id": "SCH02", "name": "Emil Keller", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 440000}, {"id": "SCH03", "name": "Felix Günther", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 820000}, {"id": "SCH04", "name": "Finn Kolotuschkin", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 940000}, {"id": "SCH05", "name": "Halil-Emre Tasan", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 540000}, {"id": "SCH06", "name": "Jakob Sommer", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 170000}, {"id": "SCH07", "name": "Joshua Ek", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 1000000}, {"id": "SCH08", "name": "Luca Stöhr", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 770000}, {"id": "SCH09", "name": "Mailo Fink", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 220000}, {"id": "SCH10", "name": "Maximilian Kuhlemann", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 650000}, {"id": "SCH11", "name": "Nils Gollhofer", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 610000}, {"id": "SCH12", "name": "Noah Thalmeier", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 270000}, {"id": "SCH13", "name": "Ole Oettinger", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 580000}, {"id": "SCH14", "name": "Stefanos Dompazas", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 380000}, {"id": "SCH15", "name": "Theo Straßner", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 480000}, {"id": "SCH16", "name": "Tom Unzeitig", "pos": "Tor", "team": "HSC Schmiden/Oeffingen", "value": 350000}, {"id": "SCH17", "name": "Vincent Rombold", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 740000}, {"id": "SCH18", "name": "Willi Weber", "pos": "Feld", "team": "HSC Schmiden/Oeffingen", "value": 970000}, {"id": "ALF01", "name": "Bastian Kiess", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 370000}, {"id": "ALF02", "name": "Bennet Steinbacher", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 240000}, {"id": "ALF03", "name": "Lennox Knödler", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 510000}, {"id": "ALF04", "name": "Lenny Mucha", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 760000}, {"id": "ALF05", "name": "Lucca Holz", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 110000}, {"id": "ALF06", "name": "Luis Hackl", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 880000}, {"id": "ALF07", "name": "Max Bareiss", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 920000}, {"id": "ALF08", "name": "Maxim Bareiß", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 270000}, {"id": "ALF09", "name": "Maximilian Schöberl", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 960000}, {"id": "ALF10", "name": "Mika Zapfl", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 400000}, {"id": "ALF11", "name": "Samuel Herzig", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 460000}, {"id": "ALF12", "name": "Theodor Schneefuß", "pos": "Feld", "team": "TSV Alfdorf/Lorch/W.", "value": 220000}, {"id": "ALF13", "name": "Tom Bareiss", "pos": "Tor", "team": "TSV Alfdorf/Lorch/W.", "value": 270000}, {"id": "WEI01", "name": "Arno Gebreiter", "pos": "Feld", "team": "SG Weinstadt", "value": 160000}, {"id": "WEI02", "name": "Helena Kando", "pos": "Feld", "team": "SG Weinstadt", "value": 330000}, {"id": "WEI03", "name": "Jakob Engel", "pos": "Tor", "team": "SG Weinstadt", "value": 210000}, {"id": "WEI04", "name": "Jesse Bohn", "pos": "Feld", "team": "SG Weinstadt", "value": 500000}, {"id": "WEI05", "name": "Julian Beck", "pos": "Feld", "team": "SG Weinstadt", "value": 550000}, {"id": "WEI06", "name": "Julian Lang", "pos": "Feld", "team": "SG Weinstadt", "value": 820000}, {"id": "WEI07", "name": "Kaspar Gebreiter", "pos": "Feld", "team": "SG Weinstadt", "value": 990000}, {"id": "WEI08", "name": "Leonard Neher", "pos": "Feld", "team": "SG Weinstadt", "value": 170000}, {"id": "WEI09", "name": "Lucas Hetz", "pos": "Feld", "team": "SG Weinstadt", "value": 500000}, {"id": "WEI10", "name": "Mathes Gold", "pos": "Feld", "team": "SG Weinstadt", "value": 1000000}, {"id": "WEI11", "name": "Mats Vischer", "pos": "Feld", "team": "SG Weinstadt", "value": 170000}, {"id": "WEI12", "name": "Piet Fleige", "pos": "Feld", "team": "SG Weinstadt", "value": 730000}, {"id": "WEI13", "name": "Rijk van Oort", "pos": "Feld", "team": "SG Weinstadt", "value": 690000}, {"id": "WEI14", "name": "Valentin Ploj", "pos": "Feld", "team": "SG Weinstadt", "value": 360000}, {"id": "TSB01", "name": "Alexander Knoll", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 740000}, {"id": "TSB02", "name": "Emil Mayer", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 680000}, {"id": "TSB03", "name": "Emil Pauscher", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 290000}, {"id": "TSB04", "name": "Fabio Zaksek", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 110000}, {"id": "TSB05", "name": "Felix Satler", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 150000}, {"id": "TSB06", "name": "Jona Wagner", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 120000}, {"id": "TSB07", "name": "Leo Grimm", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 220000}, {"id": "TSB08", "name": "Lias Fröhler", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 860000}, {"id": "TSB09", "name": "Lukas Schürle", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 250000}, {"id": "TSB10", "name": "Magnus Frey", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 390000}, {"id": "TSB11", "name": "Nil Scherberger", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 640000}, {"id": "TSB12", "name": "Ole Richter", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 970000}, {"id": "TSB13", "name": "Oskar Waldenmaier", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 460000}, {"id": "TSB14", "name": "Samu Wamsler", "pos": "Feld", "team": "TSB Schwäbisch Gmünd", "value": 100000}, {"id": "TSB15", "name": "Valentin Mehne", "pos": "Tor", "team": "TSB Schwäbisch Gmünd", "value": 550000}, {"id": "BAR01", "name": "Ben Bundschu", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 540000}, {"id": "BAR02", "name": "Elias Dorsch", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 670000}, {"id": "BAR03", "name": "Jakob Steeb", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 730000}, {"id": "BAR04", "name": "Johannes Hackl", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 220000}, {"id": "BAR05", "name": "Julius Kottmann", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 240000}, {"id": "BAR06", "name": "Luca Denk", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 940000}, {"id": "BAR07", "name": "Luca Scherer", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 200000}, {"id": "BAR08", "name": "Luca Töws", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 590000}, {"id": "BAR09", "name": "Mats Feichtenbeiner", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 970000}, {"id": "BAR10", "name": "Matts Abele", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 500000}, {"id": "BAR11", "name": "Moritz Paulus", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 650000}, {"id": "BAR12", "name": "Noah Hinderberger", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 100000}, {"id": "BAR13", "name": "Simon Uhlenbruck", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 840000}, {"id": "BAR14", "name": "Theo Weigandt", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 670000}, {"id": "BAR15", "name": "Valentin Petzke", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 690000}, {"id": "BAR16", "name": "Vinzenz Huber", "pos": "Feld", "team": "HSG Bargau/Bettringen", "value": 530000}, {"id": "BAR17", "name": "Vitus Schön", "pos": "Tor", "team": "HSG Bargau/Bettringen", "value": 160000}, {"id": "WIN01", "name": "Felix Fechner", "pos": "Feld", "team": "HC Winnenden", "value": 770000}, {"id": "WIN02", "name": "Hannes Mühlpointner", "pos": "Feld", "team": "HC Winnenden", "value": 210000}, {"id": "WIN03", "name": "Hannes Oberer", "pos": "Feld", "team": "HC Winnenden", "value": 450000}, {"id": "WIN04", "name": "Joah Ilg", "pos": "Feld", "team": "HC Winnenden", "value": 760000}, {"id": "WIN05", "name": "Jonathan Sandkuhl", "pos": "Feld", "team": "HC Winnenden", "value": 230000}, {"id": "WIN06", "name": "Leander Frank", "pos": "Feld", "team": "HC Winnenden", "value": 610000}, {"id": "WIN07", "name": "Luca Lindemann", "pos": "Feld", "team": "HC Winnenden", "value": 760000}, {"id": "WIN08", "name": "Mael Ilg", "pos": "Feld", "team": "HC Winnenden", "value": 590000}, {"id": "WIN09", "name": "Malte Deininger", "pos": "Tor", "team": "HC Winnenden", "value": 630000}, {"id": "WIN10", "name": "Mats Steding", "pos": "Feld", "team": "HC Winnenden", "value": 210000}, {"id": "WIN11", "name": "Maximilian Weber", "pos": "Feld", "team": "HC Winnenden", "value": 320000}, {"id": "WIN12", "name": "Moritz Veith", "pos": "Feld", "team": "HC Winnenden", "value": 150000}, {"id": "WIN13", "name": "Ole Eiselein", "pos": "Feld", "team": "HC Winnenden", "value": 890000}, {"id": "WIN14", "name": "Oscar Weidlich", "pos": "Feld", "team": "HC Winnenden", "value": 410000}, {"id": "WIN15", "name": "Paul Pach", "pos": "Feld", "team": "HC Winnenden", "value": 630000}, {"id": "WIN16", "name": "Paul Wöhrle", "pos": "Feld", "team": "HC Winnenden", "value": 950000}, {"id": "WIN17", "name": "Theo Korn", "pos": "Feld", "team": "HC Winnenden", "value": 680000}, {"id": "WIN18", "name": "Toni Steichele", "pos": "Feld", "team": "HC Winnenden", "value": 710000}, {"id": "BIT01", "name": "Fabian Koop", "pos": "Feld", "team": "TV Bittenfeld 1898", "value": 980000}, {"id": "BIT02", "name": "Frieder Treins", "pos": "Feld", "team": "TV Bittenfeld 1898", "value": 830000}, {"id": "BIT03", "name": "Jonah Bauer", "pos": "Feld", "team": "TV Bittenfeld 1898", "value": 520000}, {"id": "BIT04", "name": "Justus Treins", "pos": "Tor", "team": "TV Bittenfeld 1898", "value": 730000}, {"id": "BIT05", "name": "Kaspar Kampa", "pos": "Tor", "team": "TV Bittenfeld 1898", "value": 450000}, {"id": "BIT06", "name": "Luca Bachteler", "pos": "Feld", "team": "TV Bittenfeld 1898", "value": 690000}, {"id": "BIT07", "name": "Mats Streuber", "pos": "Feld", "team": "TV Bittenfeld 1898", "value": 260000}, {"id": "BIT08", "name": "Max Lobedank", "pos": "Feld", "team": "TV Bittenfeld 1898", "value": 100000}, {"id": "BIT09", "name": "Max Randi", "pos": "Feld", "team": "TV Bittenfeld 1898", "value": 180000}, {"id": "BIT10", "name": "Nathanael Mars", "pos": "Feld", "team": "TV Bittenfeld 1898", "value": 790000}, {"id": "BIT11", "name": "Paul Stadler", "pos": "Feld", "team": "TV Bittenfeld 1898", "value": 740000}, {"id": "BIT12", "name": "Paul Wieskus", "pos": "Feld", "team": "TV Bittenfeld 1898", "value": 110000}, {"id": "BIT13", "name": "Tristan Schepp", "pos": "Feld", "team": "TV Bittenfeld 1898", "value": 220000}, {"id": "STU01", "name": "Axel Monsier-Thoumas", "pos": "Feld", "team": "Team Stuttgart", "value": 690000}, {"id": "STU02", "name": "Ben Blocher", "pos": "Feld", "team": "Team Stuttgart", "value": 210000}, {"id": "STU03", "name": "Benjamin Albrecht", "pos": "Feld", "team": "Team Stuttgart", "value": 490000}, {"id": "STU04", "name": "Carl Beuß", "pos": "Feld", "team": "Team Stuttgart", "value": 740000}, {"id": "STU05", "name": "Enno Eich", "pos": "Tor", "team": "Team Stuttgart", "value": 340000}, {"id": "STU06", "name": "Frido Lindner", "pos": "Feld", "team": "Team Stuttgart", "value": 740000}, {"id": "STU07", "name": "Jakob Rehm", "pos": "Feld", "team": "Team Stuttgart", "value": 170000}, {"id": "STU08", "name": "Janosch Jäger", "pos": "Feld", "team": "Team Stuttgart", "value": 360000}, {"id": "STU09", "name": "Julius Colak", "pos": "Feld", "team": "Team Stuttgart", "value": 840000}, {"id": "STU10", "name": "Keno Fink", "pos": "Feld", "team": "Team Stuttgart", "value": 580000}, {"id": "STU11", "name": "Maxim Bitz", "pos": "Feld", "team": "Team Stuttgart", "value": 730000}, {"id": "STU12", "name": "Neo Manz", "pos": "Feld", "team": "Team Stuttgart", "value": 990000}, {"id": "STU13", "name": "Noe Ottenbacher", "pos": "Feld", "team": "Team Stuttgart", "value": 250000}, {"id": "STU14", "name": "Paul Ebermann", "pos": "Feld", "team": "Team Stuttgart", "value": 830000}, {"id": "STU15", "name": "Peter Fischer", "pos": "Tor", "team": "Team Stuttgart", "value": 140000}, {"id": "STU16", "name": "Tom Groh", "pos": "Feld", "team": "Team Stuttgart", "value": 970000}, {"id": "STU17", "name": "Yasha Kühner", "pos": "Feld", "team": "Team Stuttgart", "value": 120000}], "days": []}</script>
+<script>
+(() => {
+  /* ===== Regeln ===== */
+  const R = { goal: 7, miss: -7, s7: 8, s7m: -8 };
+  const KEEPER = [[10, 60], [20, 40], [30, 20], [40, 10]]; // unter X Gegentore: Punkte
+  const SQUAD = 8, START_BUDGET = 2000000, TARGET = 1500000;
+  const SLOTS = [
+    { k: 'TW', x: 50, y: 11, gk: true, label: 'Torwart' },
+    { k: 'LA', x: 15, y: 13, label: 'Linksaußen' },
+    { k: 'RA', x: 85, y: 13, label: 'Rechtsaußen' },
+    { k: 'KR', x: 50, y: 35, label: 'Kreis' },
+    { k: 'RL', x: 21, y: 58, label: 'Rückraum links' },
+    { k: 'RM', x: 50, y: 66, label: 'Rückraum Mitte' },
+    { k: 'RR', x: 79, y: 58, label: 'Rückraum rechts' }
+  ];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const POOL = JSON.parse($('pooldata').textContent);
+  const G = { players: POOL.players, days: POOL.days };
+  const pmap = {}; G.players.forEach(p => { pmap[p.id] = p; });
+  const pById = id => pmap[id] || null;
+
+  /* ===== Speicher (nur auf diesem Handy) ===== */
+  const KEY = 'liga-manager-d-jugend-v1';
+  let me = { name: '', team: null, friends: {} }, storageOk = true;
+  try { const s = localStorage.getItem(KEY); if (s) me = Object.assign(me, JSON.parse(s)); } catch (_) { storageOk = false; }
+  if (!me.friends) me.friends = {};
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(me)); } catch (_) { storageOk = false; } }
+
+  let tab = 'team', sel = null, msg = '', plist = { team: '', sort: 'pts' }, askReset = false, lastCode = '';
+  const eur = n => { const a = Math.abs(n); const s = a >= 1e6 ? (a / 1e6).toFixed(2).replace('.', ',') + ' Mio.' : Math.round(a / 1000) + ' Tsd.'; return (n < 0 ? '−' : '') + s + ' €'; };
+  const fits = (slot, p) => !!p && (slot.gk ? p.pos === 'Tor' : p.pos !== 'Tor');
+  const slotOf = k => SLOTS.find(s => s.k === k);
+
+  /* ===== Punkte ===== */
+  function keeperPts(ga) { for (const [lim, p] of KEEPER) if (ga < lim) return p; return -(ga - 39); }
+  function dayPts(p, d) {
+    const s = d.stats && d.stats[p.id];
+    if (!s) return 0;
+    let v = (s.g || 0) * R.goal + (s.m || 0) * R.miss + (s.s7 || 0) * R.s7 + (s.s7m || 0) * R.s7m;
+    if (p.pos === 'Tor' && typeof s.ga === 'number') v += keeperPts(s.ga);
+    return v;
+  }
+  const playerAll = p => G.days.reduce((a, d) => a + dayPts(p, d), 0);
+  // Marktwert: Grundpreis plus 500 € je Punkt (Minuspunkte entsprechend weniger), mindestens 50 Tsd.
+  const val = p => Math.max(50000, p.value + 500 * playerAll(p));
+  const lineupAt = (t, i) => { let r = null; (t.lineups || []).forEach(l => { if (l.from <= i) r = l; }); return r; };
+  const curLineup = t => (t.lineups || [])[(t.lineups || []).length - 1] || { from: 0, slots: {}, captain: '' };
+  function dayRows(t, i) {
+    const l = lineupAt(t, i); if (!l) return [];
+    const rows = [];
+    SLOTS.forEach(s => { const p = pById(l.slots[s.k]); if (p) rows.push({ p, v: (l.captain === p.id ? 2 : 1) * dayPts(p, G.days[i]) }); });
+    return rows;
+  }
+  const teamTotal = t => G.days.reduce((a, d, i) => a + dayRows(t, i).reduce((x, r) => x + r.v, 0), 0);
+  function playerFor(t, id) { let s = 0; G.days.forEach((d, i) => dayRows(t, i).forEach(r => { if (r.p.id === id) s += r.v; })); return s; }
+  const squadValue = t => (t.squad || []).reduce((a, id) => { const p = pById(id); return a + (p ? val(p) : 0); }, 0);
+
+  /* ===== Aufstellung ===== */
+  function editLineup(t, fn) {
+    t.lineups = t.lineups || [];
+    const day = G.days.length;
+    let cur = t.lineups[t.lineups.length - 1];
+    if (!cur || cur.from < day) { cur = { from: day, slots: Object.assign({}, cur ? cur.slots : {}), captain: cur ? cur.captain : '' }; t.lineups.push(cur); }
+    fn(cur);
+    if (cur.captain && !SLOTS.some(s => cur.slots[s.k] === cur.captain)) cur.captain = '';
+  }
+  function place(t, key, id) {
+    editLineup(t, l => {
+      let old = null; SLOTS.forEach(s => { if (l.slots[s.k] === id) old = s.k; });
+      const displaced = l.slots[key];
+      if (old && old !== key) { if (displaced && fits(slotOf(old), pById(displaced))) l.slots[old] = displaced; else delete l.slots[old]; }
+      l.slots[key] = id;
+    });
+  }
+  const clearSlot = (t, key) => editLineup(t, l => { delete l.slots[key]; });
+  function autoPlace(t, id) {
+    const p = pById(id), cur = curLineup(t);
+    const s = SLOTS.find(s => !cur.slots[s.k] && fits(s, p));
+    if (s) place(t, s.k, id);
+  }
+  function draw() {
+    const pl = G.players;
+    if (pl.length <= SQUAD) return pl.slice();
+    const gks = pl.filter(p => p.pos === 'Tor');
+    const minV = Math.min(...pl.map(val));
+    const pick = [], used = new Set();
+    let remaining = TARGET;
+    for (let k = 0; k < SQUAD; k++) {
+      const left = SQUAD - k, cap = remaining - (left - 1) * minV;
+      let c = pl.filter(p => !used.has(p.id) && val(p) <= cap && (k > 0 || !gks.length || p.pos === 'Tor'));
+      if (!c.length) c = pl.filter(p => !used.has(p.id)).sort((a, b) => val(a) - val(b)).slice(0, 5);
+      let p;
+      if (left === 1) { c.sort((a, b) => val(b) - val(a)); p = c[Math.floor(Math.random() * Math.min(3, c.length))]; }
+      else p = c[Math.floor(Math.random() * c.length)];
+      pick.push(p); used.add(p.id); remaining -= val(p);
+    }
+    return pick;
+  }
+  // Markt: höchstens 7 zufällige Spieler, die nicht im Kader sind; wird nach jedem Spieltag neu gemischt
+  function ensureMarket(t) {
+    const day = G.days.length;
+    if (t.market && t.marketDay === day) return false;
+    const pool = G.players.filter(p => !t.squad.includes(p.id)), m = [];
+    while (m.length < 7 && pool.length) m.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0].id);
+    t.market = m; t.marketDay = day;
+    return true;
+  }
+  function newTeam() {
+    const squad = draw();
+    const total = squad.reduce((a, p) => a + val(p), 0);
+    const t = { squad: squad.map(p => p.id), lineups: [], balance: START_BUDGET - total };
+    t.squad.forEach(id => autoPlace(t, id));
+    ensureMarket(t);
+    return t;
+  }
+
+  /* ===== Team-Code zum Verschicken ===== */
+  function makeCode() {
+    const t = me.team;
+    const o = { n: me.name, s: t.squad, l: t.lineups.map(l => [l.from, SLOTS.map(s => l.slots[s.k] || '').join(','), l.captain || '']) };
+    return 'LM1.' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  }
+  function parseCode(str) {
+    const m = /LM1\.([A-Za-z0-9+/=]+)/.exec(String(str));
+    if (!m) return null;
+    try {
+      const o = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      const lineups = o.l.map(x => { const ids = String(x[1]).split(','), slots = {}; SLOTS.forEach((s, i) => { if (ids[i]) slots[s.k] = ids[i]; }); return { from: +x[0] || 0, slots, captain: x[2] || '' }; });
+      return { name: String(o.n || 'Freund').slice(0, 20), team: { squad: o.s || [], lineups } };
+    } catch (_) { return null; }
+  }
+
+  /* ===== Ansichten ===== */
+  const posTag = p => `<span class="pos${p.pos === 'Tor' ? ' tor' : ''}">${p.pos === 'Tor' ? 'TW' : 'FS'}</span>`;
+  function nameView() {
+    return `<div class="panel"><h2>Wie heißt du?</h2><p class="hint">Du bekommst ${SQUAD} zufällige Spieler und ein Startbudget. Dein Spielstand bleibt auf diesem Handy gespeichert.</p>
+      <div class="field"><label for="nm">Dein Name</label><input type="text" id="nm" maxlength="20" autocomplete="nickname"></div>
+      <button class="b main" data-act="saveName">Los geht’s</button></div>`;
+  }
+  const COURT_SVG = `<svg viewBox="0 0 200 210" aria-hidden="true" fill="none" stroke="var(--court-line)" stroke-width="1.6">
+    <rect x="1" y="1" width="198" height="208"/>
+    <rect x="85" y="-1" width="30" height="11" stroke-width="2.2"/>
+    <path d="M25 10 A60 60 0 0 0 85 70 L115 70 A60 60 0 0 0 175 10"/>
+    <path d="M1 39.6 A90 90 0 0 0 85 100 L115 100 A90 90 0 0 0 199 39.6" stroke-dasharray="6 5"/>
+    <path d="M95 80 H105 M96 50 H104"/>
+  </svg>`;
+  function teamView(t) {
+    const cur = curLineup(t);
+    let h = `<div class="panel"><div class="stats"><div><span class="meta">Punkte</span><b>${teamTotal(t)}</b></div><div><span class="meta">Kontostand</span><b>${eur(t.balance)}</b></div><div><span class="meta">Kaderwert</span><b>${eur(squadValue(t))}</b></div></div></div>`;
+    h += `<div class="panel"><h2>Aufstellung</h2><div class="court">${COURT_SVG}`;
+    SLOTS.forEach(s => {
+      const p = pById(cur.slots[s.k]);
+      const cls = 'sl' + (s.gk ? ' gk' : '') + (p ? '' : ' empty') + (sel === s.k ? ' sel' : '');
+      h += `<button class="${cls}" style="left:${s.x}%;top:${s.y}%" data-act="slot" data-k="${s.k}" aria-label="${esc(s.label)}${p ? ': ' + esc(p.name) : ', frei'}"><span class="t">${s.k}</span>`;
+      h += p ? `<span class="n">${esc(p.name)}</span><span class="p">${playerFor(t, p.id)}</span>${cur.captain === p.id ? '<span class="c">★</span>' : ''}` : `<span class="n">+</span>`;
+      h += `</button>`;
+    });
+    h += `</div>`;
+    if (sel) h += pickerView(t, cur);
+    else h += `<p class="hint" style="margin:0">Tippe auf eine Position, um einen Spieler einzusetzen. Nur die sieben Spieler auf dem Feld bringen Punkte. Der Kapitän (★) zählt doppelt.</p>`;
+    h += `</div>`;
+    const placed = new Set(SLOTS.map(s => cur.slots[s.k]).filter(Boolean));
+    const bench = t.squad.filter(id => !placed.has(id));
+    h += `<div class="panel"><h2>Auf der Bank</h2>`;
+    if (!bench.length) h += `<p class="hint" style="margin:0">Alle Spieler deines Kaders stehen auf dem Feld.</p>`;
+    bench.forEach(id => { const p = pById(id); if (p) h += `<div class="row">${posTag(p)}<div class="grow"><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.team)}</div></div></div>`; });
+    return h + `</div>`;
+  }
+  function pickerView(t, cur) {
+    const s = slotOf(sel), curId = cur.slots[sel];
+    const opts = t.squad.map(pById).filter(p => fits(s, p));
+    let h = `<div style="background:var(--soft);border-radius:10px;padding:4px 12px"><div class="row" style="border:0"><div class="grow"><b>${esc(s.label)}</b></div><button class="b small" data-act="closeSlot">Schließen</button></div>`;
+    if (!opts.length) h += `<p class="hint">Dein Kader hat keinen passenden ${s.gk ? 'Torwart' : 'Feldspieler'}. Kaufe einen im Markt.</p>`;
+    opts.forEach(p => {
+      const here = p.id === curId, elsewhere = !here && SLOTS.some(x => cur.slots[x.k] === p.id);
+      h += `<div class="row"><div class="grow"><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.team)}${elsewhere ? ' · steht auf anderer Position' : ''}</div></div>`;
+      if (here) h += `<button class="b small" data-act="capt" data-pid="${esc(p.id)}">${cur.captain === p.id ? '★ Kapitän' : '☆ Kapitän'}</button><button class="b small danger" data-act="clear">Entfernen</button>`;
+      else h += `<button class="b small main" data-act="place" data-pid="${esc(p.id)}">${elsewhere ? 'Tauschen' : 'Einsetzen'}</button>`;
+      h += `</div>`;
+    });
+    return h + `</div>`;
+  }
+  function rankView() {
+    const rows = [{ name: me.name, pts: teamTotal(me.team), me: true }];
+    Object.keys(me.friends).forEach(k => { const f = parseCode(me.friends[k].code); if (f) rows.push({ key: k, name: f.name, pts: teamTotal(f.team) }); });
+    rows.sort((a, b) => b.pts - a.pts || a.name.localeCompare(b.name));
+    let h = `<div class="panel"><h2>Rangliste</h2>`;
+    rows.forEach((r, i) => { h += `<div class="row${r.me ? ' me' : ''}"><span class="rank">${i + 1}</span><div class="grow"><div class="name">${esc(r.name)}${r.me ? ' (du)' : ''}</div></div><span class="pts">${r.pts}</span>${r.key ? `<button class="b small danger" data-act="delFriend" data-key="${esc(r.key)}" aria-label="Entfernen">✕</button>` : ''}</div>`; });
+    h += `<p class="hint" style="margin:8px 0 0">Datenstand: ${G.days.length} ${G.days.length === 1 ? 'Spieltag' : 'Spieltage'}. Die Punkte kommen automatisch aus den Spielberichten.</p></div>`;
+    h += `<div class="panel"><h2>Mein Team-Code</h2><p class="hint">Schick deinen Code den Freunden, zum Beispiel per WhatsApp. Schick ihn nach jeder Änderung an deinem Team neu.</p><textarea id="mycode" rows="3" readonly>${esc(lastCode || makeCode())}</textarea><div class="btns" style="margin-top:8px"><button class="b main" data-act="copyCode">Code kopieren</button></div></div>`;
+    h += `<div class="panel"><h2>Freund hinzufügen</h2><p class="hint">Füge den Team-Code deines Freundes ein. Ein neuer Code mit demselben Namen ersetzt den alten.</p><textarea id="fc" rows="3" placeholder="LM1.…"></textarea><div class="btns" style="margin-top:8px"><button class="b main" data-act="addFriend">Hinzufügen</button></div></div>`;
+    h += `<div class="panel"><h2>Neu starten</h2>`;
+    if (askReset) h += `<p class="hint">Wirklich alles löschen? Team, Kontostand und Freunde sind danach weg.</p><div class="btns"><button class="b danger" data-act="reset">Ja, alles löschen</button><button class="b" data-act="cancelReset">Abbrechen</button></div>`;
+    else h += `<p class="hint">Dein Team neu auslosen und von vorn beginnen.</p><button class="b danger" data-act="askReset">Neu starten</button>`;
+    return h + `</div>`;
+  }
+  function marketView(t) {
+    const list = (t.market || []).map(pById).filter(p => p && !t.squad.includes(p.id)).sort((a, b) => val(b) - val(a));
+    let h = `<div class="panel"><div class="stats" style="grid-template-columns:1fr 1fr"><div><span class="meta">Kontostand</span><b>${eur(t.balance)}</b></div><div><span class="meta">Spieler im Kader</span><b>${t.squad.length}</b></div></div></div>`;
+    h += `<div class="panel"><h2>Mein Kader</h2><p class="hint">Verkaufen bringt den aktuellen Marktwert aufs Konto. Ein verkaufter Spieler zählt ab dem nächsten Spieltag nicht mehr.</p>`;
+    t.squad.forEach(id => { const p = pById(id); if (p) h += `<div class="row">${posTag(p)}<div class="grow"><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.team)} · ${eur(val(p))}</div></div><button class="b small danger" data-act="sell" data-pid="${esc(p.id)}">Verkaufen</button></div>`; });
+    h += `</div><div class="panel"><h2>Spielermarkt</h2><p class="hint">Sieben zufällige Spieler stehen zum Verkauf. Nach dem nächsten Spieltag werden sie neu gemischt. Dein Kader darf beliebig groß werden.</p>`;
+    if (!list.length) h += `<p class="hint">Gerade steht niemand zum Verkauf.</p>`;
+    list.forEach(p => {
+      const can = t.balance >= val(p);
+      h += `<div class="row">${posTag(p)}<div class="grow"><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.team)} · ${eur(val(p))}${can ? '' : ' · zu teuer'}</div></div><span class="pts">${playerAll(p)}</span><button class="b small main" data-act="buy" data-pid="${esc(p.id)}"${can ? '' : ' disabled'}>Kaufen</button></div>`;
+    });
+    return h + `</div>`;
+  }
+  function playersView() {
+    const clubs = [...new Set(G.players.map(p => p.team))].sort();
+    const list = G.players.filter(p => !plist.team || p.team === plist.team);
+    list.sort(plist.sort === 'val' ? (a, b) => val(b) - val(a) : plist.sort === 'name' ? (a, b) => a.name.localeCompare(b.name) : (a, b) => playerAll(b) - playerAll(a) || a.name.localeCompare(b.name));
+    let h = `<div class="panel"><h2>Alle Spieler (${list.length})</h2><div class="btns" style="margin-bottom:8px"><select id="pf" aria-label="Verein"><option value="">Alle Vereine</option>${clubs.map(c => `<option${c === plist.team ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <select id="ps" aria-label="Sortierung"><option value="pts">Nach Punkten</option><option value="val"${plist.sort === 'val' ? ' selected' : ''}>Nach Preis</option><option value="name"${plist.sort === 'name' ? ' selected' : ''}>Nach Name</option></select></div>`;
+    list.forEach(p => { h += `<div class="row">${posTag(p)}<div class="grow"><div class="name">${esc(p.name)}</div><div class="meta">${esc(p.team)} · ${eur(val(p))}</div></div><span class="pts">${playerAll(p)}</span></div>`; });
+    return h + `<p class="hint" style="margin:8px 0 0">Der Preis steigt um 500 € je Punkt und sinkt um 500 € je Minuspunkt.</p></div>`;
+  }
+  function daysView(t) {
+    let h = `<div class="panel"><h2>Spieltage</h2>`;
+    if (!G.days.length) h += `<p class="hint">Noch kein Spieltag gewertet.</p>`;
+    G.days.forEach((d, i) => {
+      const rows = dayRows(t, i), sum = rows.reduce((a, r) => a + r.v, 0);
+      h += `<details><summary><span style="display:inline-flex;width:calc(100% - 1.2em);justify-content:space-between;gap:8px"><span>${esc(d.label)}</span><b>${sum}</b></span></summary>`;
+      if (!rows.length) h += `<p class="hint">Du hattest an diesem Spieltag noch keine Aufstellung.</p>`;
+      rows.forEach(r => { h += `<div class="row"><div class="grow">${esc(r.p.name)}</div><span>${r.v}</span></div>`; });
+      h += `</details>`;
+    });
+    h += `</div><div class="panel"><h2>Punkteregeln</h2><p class="hint" style="margin:0">Tor +${R.goal}<br>7-Meter verwandelt +${R.s7}<br>7-Meter verworfen ${R.s7m}<br>Torwart nach Gegentoren der Mannschaft: ${KEEPER.map(k => `unter ${k[0]}: +${k[1]}`).join(', ')}; ab 40 Gegentoren −1 je Tor ab dem 40.</p></div>`;
+    return h;
+  }
+
+  /* ===== Render ===== */
+  function render() {
+    let h = '';
+    if (msg) h += `<div class="banner">${esc(msg)}</div>`;
+    if (!storageOk) h += `<div class="banner">Dein Spielstand kann in diesem Browser nicht gespeichert werden. Öffne die Seite in einem normalen Browserfenster (nicht privat).</div>`;
+    if (!G.players.length) h += `<div class="banner">Es sind noch keine Spieler eingetragen.</div>`;
+    else if (!me.name) h += nameView();
+    else {
+      const t = me.team;
+      h += `<div class="tabs" role="tablist">${[['team', 'Team'], ['rank', 'Rangliste'], ['market', 'Markt'], ['players', 'Spieler'], ['days', 'Spieltage']].map(x => `<button role="tab" data-act="tab" data-tab="${x[0]}" aria-selected="${tab === x[0]}">${x[1]}</button>`).join('')}</div>`;
+      h += tab === 'team' ? teamView(t) : tab === 'rank' ? rankView() : tab === 'market' ? marketView(t) : tab === 'players' ? playersView() : daysView(t);
+    }
+    $('app').innerHTML = h;
+  }
+
+  /* ===== Aktionen ===== */
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-act]'); if (!t) return;
+    const a = t.dataset.act, tm = me.team;
+    if (a === 'tab') { tab = t.dataset.tab; sel = null; msg = ''; askReset = false; lastCode = ''; if (tab === 'market' && ensureMarket(tm)) save(); render(); return; }
+    if (a === 'slot') { sel = sel === t.dataset.k ? null : t.dataset.k; render(); return; }
+    if (a === 'closeSlot') { sel = null; render(); return; }
+    if (a === 'saveName') {
+      const n = $('nm').value.trim(); if (!n || !G.players.length) return;
+      me.name = n.slice(0, 20); me.team = newTeam(); save(); render(); return;
+    }
+    if (!tm) return;
+    if (a === 'place') { place(tm, sel, t.dataset.pid); save(); render(); return; }
+    if (a === 'clear') { clearSlot(tm, sel); save(); render(); return; }
+    if (a === 'capt') { editLineup(tm, l => { l.captain = l.captain === t.dataset.pid ? '' : t.dataset.pid; }); save(); render(); return; }
+    if (a === 'sell') {
+      const id = t.dataset.pid, i = tm.squad.indexOf(id); if (i < 0) return;
+      const p = pById(id);
+      tm.balance += p ? val(p) : 0; tm.squad.splice(i, 1);
+      if (SLOTS.some(s => curLineup(tm).slots[s.k] === id)) editLineup(tm, l => { SLOTS.forEach(s => { if (l.slots[s.k] === id) delete l.slots[s.k]; }); });
+      save(); render(); return;
+    }
+    if (a === 'buy') {
+      const p = pById(t.dataset.pid);
+      if (!p || tm.balance < val(p) || tm.squad.includes(p.id)) return;
+      tm.squad.push(p.id); tm.balance -= val(p);
+      tm.market = (tm.market || []).filter(id => id !== p.id);
+      autoPlace(tm, p.id); msg = p.name + ' wurde gekauft.'; save(); render(); return;
+    }
+    if (a === 'copyCode') {
+      const code = makeCode(); lastCode = code;
+      const text = `Mein Team im Liga Manager (${me.name}): ${code}`;
+      const fallback = () => { msg = 'Kopieren hat nicht geklappt. Halte den Code gedrückt und kopiere ihn von Hand.'; render(); const ta = $('mycode'); if (ta) { ta.focus(); ta.select(); } };
+      try { navigator.clipboard.writeText(text).then(() => { msg = 'Code kopiert. Schick ihn jetzt deinen Freunden.'; render(); }).catch(fallback); } catch (_) { fallback(); }
+      return;
+    }
+    if (a === 'addFriend') {
+      const f = parseCode($('fc').value);
+      if (!f) { msg = 'Das ist kein gültiger Team-Code. Kopiere die ganze Nachricht deines Freundes.'; render(); return; }
+      me.friends[f.name.toLowerCase()] = { code: 'LM1.' + /LM1\.([A-Za-z0-9+/=]+)/.exec($('fc').value)[1] };
+      msg = f.name + ' wurde hinzugefügt.'; save(); render(); return;
+    }
+    if (a === 'delFriend') { delete me.friends[t.dataset.key]; save(); render(); return; }
+    if (a === 'askReset') { askReset = true; render(); return; }
+    if (a === 'cancelReset') { askReset = false; render(); return; }
+    if (a === 'reset') { me = { name: '', team: null, friends: {} }; askReset = false; tab = 'team'; sel = null; save(); render(); return; }
+  });
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'pf') { plist.team = t.value; render(); }
+    if (t.id === 'ps') { plist.sort = t.value; render(); }
+  });
+  /* Spieltage kommen aus days.json (wird von der Automatik gepflegt). Ohne die Datei bleibt der eingebaute Stand. */
+  let started = false;
+  function start(days) {
+    if (started) return; started = true;
+    if (Array.isArray(days)) G.days = days;
+    if (me.team && ensureMarket(me.team)) save();
+    render();
+  }
+  try {
+    fetch('days.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(start).catch(() => start(null));
+  } catch (_) { start(null); }
+  setTimeout(() => start(null), 5000);
+})();
+</script>
+</body>
+</html>

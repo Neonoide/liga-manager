@@ -1,0 +1,204 @@
+{
+ "gNo": "214102",
+ "date": "2026-09-20",
+ "home_goals": 26,
+ "guest_goals": 27,
+ "teams": {
+  "home": "HC Winnenden",
+  "guest": "Team Stuttgart"
+ },
+ "players": [
+  {
+   "side": "home",
+   "nr": 1,
+   "name": "Malte Deininger",
+   "goals_total": 0,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "home",
+   "nr": 6,
+   "name": "Mats Steding",
+   "goals_total": 1,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "home",
+   "nr": 12,
+   "name": "Ole Eiselein",
+   "goals_total": 0,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "home",
+   "nr": 18,
+   "name": "Joah Ilg",
+   "goals_total": 3,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "home",
+   "nr": 19,
+   "name": "Paul Pach",
+   "goals_total": 4,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "home",
+   "nr": 20,
+   "name": "Felix Fechner",
+   "goals_total": 9,
+   "s7": 2,
+   "s7_tried": 3
+  },
+  {
+   "side": "home",
+   "nr": 23,
+   "name": "Paul Wöhrle",
+   "goals_total": 4,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "home",
+   "nr": 29,
+   "name": "Hannes Mühlpointner",
+   "goals_total": 0,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "home",
+   "nr": 30,
+   "name": "Oscar Weidlich",
+   "goals_total": 0,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "home",
+   "nr": 39,
+   "name": "Maximilian Weber",
+   "goals_total": 0,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "home",
+   "nr": 40,
+   "name": "Jonathan Sandkuhl",
+   "goals_total": 3,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "home",
+   "nr": 48,
+   "name": "Hannes Oberer",
+   "goals_total": 2,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 3,
+   "name": "Keno Fink",
+   "goals_total": 0,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 4,
+   "name": "Neo Manz",
+   "goals_total": 4,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 19,
+   "name": "Paul Ebermann",
+   "goals_total": 0,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 27,
+   "name": "Maxim Bitz",
+   "goals_total": 1,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 34,
+   "name": "Carl Beuß",
+   "goals_total": 3,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 36,
+   "name": "Jakob Rehm",
+   "goals_total": 4,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 42,
+   "name": "Ben Blocher",
+   "goals_total": 2,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 49,
+   "name": "Noe Ottenbacher",
+   "goals_total": 6,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 50,
+   "name": "Benjamin Albrecht",
+   "goals_total": 5,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 55,
+   "name": "Janosch Jäger",
+   "goals_total": 2,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 70,
+   "name": "Enno Eich",
+   "goals_total": 0,
+   "s7": 0,
+   "s7_tried": 0
+  },
+  {
+   "side": "guest",
+   "nr": 98,
+   "name": "Peter Fischer",
+   "goals_total": 0,
+   "s7": 0,
+   "s7_tried": 0
+  }
+ ]
+}

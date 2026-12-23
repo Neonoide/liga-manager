@@ -1,0 +1,398 @@
+{
+ "214103": {
+  "gNo": "214103",
+  "date": "2026-09-19",
+  "home_goals": 15,
+  "guest_goals": 41,
+  "teams": {
+   "home": "HSC Schm/Oeff",
+   "guest": "TV Bittenfeld"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214102": {
+  "gNo": "214102",
+  "date": "2026-09-20",
+  "home_goals": 26,
+  "guest_goals": 27,
+  "teams": {
+   "home": "HC Winnenden",
+   "guest": "Team Stuttgart"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214101": {
+  "gNo": "214101",
+  "date": "2026-09-20",
+  "home_goals": 22,
+  "guest_goals": 25,
+  "teams": {
+   "home": "TSV ALLOWA",
+   "guest": "TSB Schw.Gmünd"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214105": {
+  "gNo": "214105",
+  "date": "2026-09-26",
+  "home_goals": 23,
+  "guest_goals": 32,
+  "teams": {
+   "home": "TSB Schw.Gmünd",
+   "guest": "HC Winnenden"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214108": {
+  "gNo": "214108",
+  "date": "2026-09-27",
+  "home_goals": 46,
+  "guest_goals": 35,
+  "teams": {
+   "home": "Team Stuttgart",
+   "guest": "TSV ALLOWA"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214106": {
+  "gNo": "214106",
+  "date": "2026-09-27",
+  "home_goals": 42,
+  "guest_goals": 20,
+  "teams": {
+   "home": "HSG Barg/Bettr",
+   "guest": "HSC Schm/Oeff"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214107": {
+  "gNo": "214107",
+  "date": "2026-09-27",
+  "home_goals": 40,
+  "guest_goals": 35,
+  "teams": {
+   "home": "TV Bittenfeld",
+   "guest": "SG Weinstadt"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214111": {
+  "gNo": "214111",
+  "date": "2026-10-03",
+  "home_goals": 27,
+  "guest_goals": 32,
+  "teams": {
+   "home": "HC Winnenden",
+   "guest": "TV Bittenfeld"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214112": {
+  "gNo": "214112",
+  "date": "2026-10-03",
+  "home_goals": 41,
+  "guest_goals": 20,
+  "teams": {
+   "home": "SG Weinstadt",
+   "guest": "HSC Schm/Oeff"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214110": {
+  "gNo": "214110",
+  "date": "2026-10-03",
+  "home_goals": 24,
+  "guest_goals": 27,
+  "teams": {
+   "home": "TSB Schw.Gmünd",
+   "guest": "Team Stuttgart"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214109": {
+  "gNo": "214109",
+  "date": "2026-10-04",
+  "home_goals": 30,
+  "guest_goals": 33,
+  "teams": {
+   "home": "TSV ALLOWA",
+   "guest": "HSG Barg/Bettr"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214135": {
+  "gNo": "214135",
+  "date": "2026-10-11",
+  "home_goals": 10,
+  "guest_goals": 33,
+  "teams": {
+   "home": "HSC Schm/Oeff",
+   "guest": "HSG Barg/Bettr"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214115": {
+  "gNo": "214115",
+  "date": "2026-10-11",
+  "home_goals": 38,
+  "guest_goals": 23,
+  "teams": {
+   "home": "TV Bittenfeld",
+   "guest": "TSV ALLOWA"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214116": {
+  "gNo": "214116",
+  "date": "2026-10-11",
+  "home_goals": 39,
+  "guest_goals": 29,
+  "teams": {
+   "home": "Team Stuttgart",
+   "guest": "SG Weinstadt"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214118": {
+  "gNo": "214118",
+  "date": "2026-10-17",
+  "home_goals": 22,
+  "guest_goals": 33,
+  "teams": {
+   "home": "TSB Schw.Gmünd",
+   "guest": "TV Bittenfeld"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214119": {
+  "gNo": "214119",
+  "date": "2026-10-18",
+  "home_goals": 28,
+  "guest_goals": 21,
+  "teams": {
+   "home": "HC Winnenden",
+   "guest": "SG Weinstadt"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214120": {
+  "gNo": "214120",
+  "date": "2026-10-18",
+  "home_goals": 24,
+  "guest_goals": 39,
+  "teams": {
+   "home": "HSG Barg/Bettr",
+   "guest": "Team Stuttgart"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214113": {
+  "gNo": "214113",
+  "date": "2026-10-25",
+  "home_goals": 22,
+  "guest_goals": 17,
+  "teams": {
+   "home": "HSG Barg/Bettr",
+   "guest": "TSB Schw.Gmünd"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214124": {
+  "gNo": "214124",
+  "date": "2026-11-07",
+  "home_goals": 36,
+  "guest_goals": 26,
+  "teams": {
+   "home": "SG Weinstadt",
+   "guest": "TSV ALLOWA"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214122": {
+  "gNo": "214122",
+  "date": "2026-11-07",
+  "home_goals": 20,
+  "guest_goals": 33,
+  "teams": {
+   "home": "HSC Schm/Oeff",
+   "guest": "TSB Schw.Gmünd"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214121": {
+  "gNo": "214121",
+  "date": "2026-11-07",
+  "home_goals": 31,
+  "guest_goals": 25,
+  "teams": {
+   "home": "HC Winnenden",
+   "guest": "HSG Barg/Bettr"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214125": {
+  "gNo": "214125",
+  "date": "2026-11-15",
+  "home_goals": 28,
+  "guest_goals": 43,
+  "teams": {
+   "home": "TSV ALLOWA",
+   "guest": "HC Winnenden"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214128": {
+  "gNo": "214128",
+  "date": "2026-11-15",
+  "home_goals": 40,
+  "guest_goals": 17,
+  "teams": {
+   "home": "Team Stuttgart",
+   "guest": "HSC Schm/Oeff"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214126": {
+  "gNo": "214126",
+  "date": "2026-11-15",
+  "home_goals": 23,
+  "guest_goals": 23,
+  "teams": {
+   "home": "TSB Schw.Gmünd",
+   "guest": "SG Weinstadt"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214142": {
+  "gNo": "214142",
+  "date": "2026-11-21",
+  "home_goals": 16,
+  "guest_goals": 34,
+  "teams": {
+   "home": "HSC Schm/Oeff",
+   "guest": "SG Weinstadt"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214132": {
+  "gNo": "214132",
+  "date": "2026-11-29",
+  "home_goals": 39,
+  "guest_goals": 32,
+  "teams": {
+   "home": "Team Stuttgart",
+   "guest": "HC Winnenden"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214130": {
+  "gNo": "214130",
+  "date": "2026-11-29",
+  "home_goals": 31,
+  "guest_goals": 24,
+  "teams": {
+   "home": "HSG Barg/Bettr",
+   "guest": "SG Weinstadt"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214117": {
+  "gNo": "214117",
+  "date": "2026-12-06",
+  "home_goals": 41,
+  "guest_goals": 28,
+  "teams": {
+   "home": "TSV ALLOWA",
+   "guest": "HSC Schm/Oeff"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214129": {
+  "gNo": "214129",
+  "date": "2026-12-12",
+  "home_goals": 30,
+  "guest_goals": 28,
+  "teams": {
+   "home": "TSB Schw.Gmünd",
+   "guest": "TSV ALLOWA"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214104": {
+  "gNo": "214104",
+  "date": "2026-12-13",
+  "home_goals": 23,
+  "guest_goals": 27,
+  "teams": {
+   "home": "SG Weinstadt",
+   "guest": "HSG Barg/Bettr"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214123": {
+  "gNo": "214123",
+  "date": "2026-12-13",
+  "home_goals": 29,
+  "guest_goals": 26,
+  "teams": {
+   "home": "TV Bittenfeld",
+   "guest": "Team Stuttgart"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214127": {
+  "gNo": "214127",
+  "date": "2026-12-19",
+  "home_goals": 24,
+  "guest_goals": 27,
+  "teams": {
+   "home": "HSG Barg/Bettr",
+   "guest": "TV Bittenfeld"
+  },
+  "players": [],
+  "result_only": true
+ },
+ "214114": {
+  "gNo": "214114",
+  "date": "2026-12-19",
+  "home_goals": 19,
+  "guest_goals": 47,
+  "teams": {
+   "home": "HSC Schm/Oeff",
+   "guest": "HC Winnenden"
+  },
+  "players": [],
+  "result_only": true
+ }
+}

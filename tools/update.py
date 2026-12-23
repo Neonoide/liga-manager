@@ -34,6 +34,7 @@ INDEX = os.path.join(ROOT, 'index.html')
 DAYS = os.path.join(ROOT, 'days.json')
 GAMES_DIR = os.path.join(ROOT, 'data', 'games')
 UNMATCHED = os.path.join(ROOT, 'data', 'unmatched.json')
+RESULTS = os.path.join(ROOT, 'data', 'results.json')
 REPORT_DIR = os.path.join(ROOT, 'berichte')
 
 LEAGUE = {'cl': '167736', 'og': '216'}  # gD-BOL-SRM, Baden-Wuerttembergischer HV
@@ -49,6 +50,8 @@ CLUB_ALIASES = {
     'stuttgart': 'Team Stuttgart', 'gmund': 'TSB Schwäbisch Gmünd', 'gmuend': 'TSB Schwäbisch Gmünd',
     'weinstadt': 'SG Weinstadt', 'alfdorf': 'TSV Alfdorf/Lorch/W.', 'allowa': 'TSV Alfdorf/Lorch/W.',
     'lorch': 'TSV Alfdorf/Lorch/W.', 'bittenfeld': 'TV Bittenfeld 1898',
+    'barg': 'HSG Bargau/Bettringen', 'bettr': 'HSG Bargau/Bettringen',
+    'schm ': 'HSC Schmiden/Oeffingen', 'oeff': 'HSC Schmiden/Oeffingen',
 }
 
 
@@ -72,7 +75,7 @@ def load_pool():
 def resolve_club(team_name, clubs):
     n = norm(team_name)
     for key, club in CLUB_ALIASES.items():
-        if key in n.replace(' ', '') or key in n.split():
+        if key.strip() in n.split() or (not key.endswith(' ') and key in n.replace(' ', '')):
             if club in clubs:
                 return club
     best, score = None, 0
@@ -255,6 +258,12 @@ def build_days(games, pool):
             dates.append(datetime.date.fromisoformat(g['date']))
             club = {s: resolve_club(g['teams'].get(s, ''), clubs) for s in ('home', 'guest')}
             conc = {'home': g['guest_goals'], 'guest': g['home_goals']}
+            if g.get('result_only'):
+                for side in ('home', 'guest'):
+                    for p in byclub.get(club[side], []):
+                        if p['pos'] == 'Tor':
+                            s = stats.setdefault(p['id'], {'g': 0, 's7': 0, 's7m': 0})
+                            s['ga'] = s.get('ga', 0) + conc[side]
             for pl in g['players']:
                 c = club[pl['side']]
                 cand = byclub.get(c, pool)
@@ -281,6 +290,23 @@ def build_days(games, pool):
     return days, unmatched
 
 
+def result_entries(sched):
+    """Ergebnisse aus dem Spielplan merken (fuer Torwart-Punkte ohne Spielbericht)."""
+    out = json.load(open(RESULTS, encoding='utf-8')) if os.path.exists(RESULTS) else {}
+    for gno, g in sched.items():
+        try:
+            d = datetime.datetime.strptime(g['gDate'], '%d.%m.%y').date()
+            out[gno] = {'gNo': gno, 'date': d.isoformat(), 'home_goals': int(g['gHomeGoals']),
+                        'guest_goals': int(g['gGuestGoals']),
+                        'teams': {'home': g['gHomeTeam'], 'guest': g['gGuestTeam']},
+                        'players': [], 'result_only': True}
+        except (KeyError, ValueError):
+            continue  # noch nicht gespielt
+    os.makedirs(os.path.dirname(RESULTS), exist_ok=True)
+    json.dump(out, open(RESULTS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    return out
+
+
 def main():
     pool = load_pool()
     games = load_games()
@@ -298,6 +324,7 @@ def main():
             new += 1
             log('aus Ordner gelesen:', rep['gNo'], rep.get('warnings', ''))
     # 2. Automatischer Abruf
+    sched = {}
     if os.environ.get('H4A_OFFLINE') != '1':
         try:
             sched = fetch_schedule()
@@ -331,7 +358,10 @@ def main():
         except PermissionError as e:
             log('HINWEIS:', e)
             log('Der automatische Abruf ist gesperrt. Lege PDFs in den Ordner berichte/, sie werden trotzdem ausgewertet.')
-    days, unmatched = build_days(games, pool)
+    results = result_entries(sched)
+    merged = dict(results, **games)  # Spielbericht geht vor Ergebnis
+    log(f'Nur Ergebnis (Torwart-Punkte): {len(set(results) - set(games))} Spiele')
+    days, unmatched = build_days(merged, pool)
     json.dump(days, open(DAYS, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     os.makedirs(os.path.dirname(UNMATCHED), exist_ok=True)
     json.dump(unmatched, open(UNMATCHED, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
